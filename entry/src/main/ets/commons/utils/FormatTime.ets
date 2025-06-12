@@ -18,3 +18,5 @@ export class FormatTime {
     }
   }
 }
+
+export const formatTime = new FormatTime()
