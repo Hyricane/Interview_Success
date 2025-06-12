@@ -58,7 +58,6 @@ export struct QuestionListComp {
   fn() {
     // 该我更新我才更新
     if (this.activeIndex == this.index) {
-      AlertDialog.show({ message: 'sort变了' })
       this.isRefreshing = true // 拉下来
     }
   }
