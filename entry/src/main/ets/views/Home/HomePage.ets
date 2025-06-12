@@ -38,15 +38,14 @@ export struct HomePage {
       Row({ space: 16 }) {
         Image($r('app.media.ic_home_scan'))
           .width(24)
-          .aspectRatio(1)
+          // .aspectRatio(1)
           .onClick(()=>{
             auth.checkAuth2(()=>{
               this.scanToDetail()
             })
           })
-        HcSearchBox({
-          layoutWeightValue: 1,
-        })
+        HcSearchBox({boxWidth:200})
+          .layoutWeight(1)
           .onClick(() => {
             // 进入搜索页面必须先登录  =>>  产品经理(想的功能被市场认可)
             router.pushUrl({
