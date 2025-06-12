@@ -10,8 +10,37 @@ type Words = Record<string, WordItem[]>
 @Entry
 @Component
 struct WordPage {
+  @State showTypeSheet: boolean = false
   @State wordKey: string = ''
   words: Words = {}
+  scroller = new Scroller()
+  @Builder
+  TypeSheetBuilder() {
+    Column() {
+      Flex({ direction: FlexDirection.Row, wrap: FlexWrap.Wrap }) {
+        ForEach(Object.keys(this.words), (key: string) => {
+          Button() {
+            Text(key)
+              .fontSize(14)
+              .fontColor(key === this.wordKey ? $r('app.color.common_green') : $r('app.color.common_gray_01'))
+          }
+          .backgroundColor($r('app.color.common_gray_bg'))
+          .padding({ top: 6, right: 12, bottom: 6, left: 12 })
+          .margin({ right: 12, bottom: 12 })
+          .onClick(() => {
+            this.wordKey = key
+            this.showTypeSheet = false
+            this.scroller.scrollTo({ yOffset: 0, xOffset: 0 })
+          })
+          .backgroundColor($r('app.color.common_gray_bg'))
+          .padding({ top: 6, right: 12, bottom: 6, left: 12 })
+          .margin({ right: 12, bottom: 12 })
+        })
+      }
+    }
+    .padding({ left: 16, right: 16, top: 8, bottom: 34 })
+  }
+
   initWords() {
     const ctx = getContext(this)
     // 获取二进制数据
@@ -49,6 +78,14 @@ struct WordPage {
             .aspectRatio(1)
             .fillColor($r('app.color.common_gray_01'))
         }
+        .onClick(() => {
+          this.showTypeSheet = true
+        })
+        .bindSheet($$this.showTypeSheet, this.TypeSheetBuilder, {
+          title: { title: '选择阶段' },
+          backgroundColor: $r('app.color.white'),
+          height: 400
+        })
       }
       .width('100%')
       .justifyContent(FlexAlign.SpaceBetween)
@@ -59,7 +96,7 @@ struct WordPage {
         .strokeWidth(8)
         .color($r('app.color.common_gray_bg'))
 
-      List() {
+      List({ scroller: this.scroller }) {
         ForEach(this.words[this.wordKey], (item: WordItem) => {
 
           ListItem() {
