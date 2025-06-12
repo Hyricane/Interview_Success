@@ -6,6 +6,7 @@
     "pages/TestPage",
     "pages/SearchPage",
     "pages/clockInPage",
-    "pages/StudyTimePage"
+    "pages/StudyTimePage",
+    "pages/WordPage"
   ]
 }

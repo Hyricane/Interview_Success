@@ -53,7 +53,7 @@ export struct HomeCategory {
             this.filterDataIndex = 0
             this.filterDataSort = SortType.Default
           })
-        Text(this.filterDataSort + '筛选题目' + this.filterDataIndex)
+        Text('筛选题目')
           .layoutWeight(1)
           .fontSize(18)
           .fontWeight(500)
@@ -234,7 +234,6 @@ export struct HomeCategory {
 
 
       Row() {
-        Text(this.sort.toString())
         Image($r('app.media.ic_home_filter'))
           .width(24)
           .aspectRatio(1)
