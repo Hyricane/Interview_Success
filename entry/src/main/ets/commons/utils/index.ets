@@ -23,4 +23,9 @@ export * from './History'
 
 export * from './ClockIn'
 
+
+export const calcPercentage = (done: number, total: number) => {
+  return Math.round(done / total * 100) + '%'
+}
+
 // export const fullScreen = xx
