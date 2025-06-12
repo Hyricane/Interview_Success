@@ -44,7 +44,7 @@ export struct HomePage {
               this.scanToDetail()
             })
           })
-        HcSearchBox({boxWidth:200})
+        HcSearchBox({boxWidth:230,layoutWeightValue:1})
           .layoutWeight(1)
           .onClick(() => {
             // 进入搜索页面必须先登录  =>>  产品经理(想的功能被市场认可)
