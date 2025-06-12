@@ -182,6 +182,7 @@ export struct MinePage {
           name: '开发常用词',
           onClick: () => {
             // TODO
+            router.pushUrl({url:'pages/WordPage'})
           },
           value: '哈哈'
         })
