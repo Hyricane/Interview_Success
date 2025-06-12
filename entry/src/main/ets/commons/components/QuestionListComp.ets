@@ -226,8 +226,8 @@ export struct QuestionListComp {
 
   build() {
     Column() {
-      if (this.page == 1) {
-        HcSkeleton()
+      if (this.page == 1 && this.list.length == 0) {
+          HcSkeleton()
       }
       Refresh({ refreshing: $$this.isRefreshing }) {
         // 虽然数据是模拟出来的  但是我们也想做出上拉加载 下拉刷新的效果

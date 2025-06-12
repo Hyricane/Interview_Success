@@ -51,7 +51,6 @@ struct SearchPage {
       Column() {
         if (this.isSearch) {
           // 如果用户正在搜索  显示试题列表组件
-          // TODO 试题列表
           QuestionListComp({
             keyword: this.keyword
             // 1.需要将用户的输入传入组件中
@@ -62,7 +61,6 @@ struct SearchPage {
           // 不在搜索 显示搜索历史
           SearchHistory({
             onSearch: keyword => {
-              // TODO 进行搜索
               this.keyword = keyword // 存点击的搜索关键字
               this.isSearch = true // 打开搜索
             }
