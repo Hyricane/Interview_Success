@@ -1,12 +1,8 @@
 import { HcNavBar } from '../commons/components'
 import { util } from '@kit.ArkTS'
+import { WordItem, Words } from '../models'
 
-export interface WordItem {
-  zh: string
-  en: string
-  code: string
-}
-type Words = Record<string, WordItem[]>
+
 @Entry
 @Component
 struct WordPage {
