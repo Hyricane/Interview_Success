@@ -1,9 +1,38 @@
+import { media } from "@kit.MediaKit"
 @CustomDialog
 export struct WordDialog {
+  avPlayer?:media.AVPlayer
   controller: CustomDialogController
   @Prop en: string = ''
   @Prop zh: string = ''
-
+  async aboutToAppear(){
+    //组件加载时创建avPlayer
+    const avPlayer =await media.createAVPlayer()
+    // 音频播放器进行到哪个步骤取决于当前是何状态,所以需要对状态进行监听
+    avPlayer.on('stateChange',state => {
+      if (state == 'initialized') {
+        // 到达初始化状态(创建播放器)=>进入准备状态
+        avPlayer.prepare()
+      }else if (state == 'prepared'){
+        // 到达准备状态=>播放
+        avPlayer.loop = true
+        avPlayer.play()
+      }
+    })
+    //音频播放地址
+    avPlayer.url=`https://dict.youdao.com/dictvoice?type=1&audio=${this.en}`
+    //组件关闭时仍需要使用其中方法,所以转存到该钩子外
+    this.avPlayer = avPlayer
+  }
+  //弹窗组件关闭时
+  aboutToDisappear(): void {
+    if (this.avPlayer) {
+      // 停止播放音频
+      this.avPlayer.stop()
+      //释放内存
+      this.avPlayer.release()
+    }
+  }
   build() {
     Column({ space: 10 }) {
       Row({ space: 10 }) {

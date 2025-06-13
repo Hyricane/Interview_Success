@@ -37,6 +37,11 @@ struct WordPage {
           .backgroundColor($r('app.color.common_gray_bg'))
           .padding({ top: 6, right: 12, bottom: 6, left: 12 })
           .margin({ right: 12, bottom: 12 })
+          .onClick(() => {
+            this.wordKey = key
+            this.showTypeSheet = false
+            this.scroller.scrollTo({ yOffset: 0, xOffset: 0 })
+          })
         })
       }
     }
