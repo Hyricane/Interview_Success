@@ -2,6 +2,7 @@ import { permission } from '../commons/utils/permission';
 import { promptAction, router } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { media } from '@kit.MediaKit';
+import { logger } from '../commons/utils';
 
 @Entry
 @Component
@@ -11,6 +12,9 @@ struct AudioPage {
   avRecorder?: media.AVRecorder
   fd?: number
   filePath?: string
+  avPlayer?: media.AVPlayer
+  @State total: number = 0
+  @State value: number = 0
 
   async aboutToAppear(){
     let res = await permission.requestPermissions(['ohos.permission.MICROPHONE'])
@@ -70,6 +74,37 @@ struct AudioPage {
     this.avRecorder = avRecorder
   }
 
+  async startPlay() {
+    try {
+      const file = fileIo.openSync(this.filePath, fileIo.OpenMode.READ_ONLY)
+      const avPlayer = await media.createAVPlayer()
+      avPlayer.on('stateChange', state => {
+        if (state === 'initialized') {
+          avPlayer.prepare()
+        } else if ( state === 'prepared') {
+          avPlayer.loop = true
+          this.total = avPlayer.duration
+          avPlayer.play()
+        }
+      })
+      // 当前播放时间改变
+      avPlayer.on('timeUpdate', (time) => {
+        this.value = time
+      })
+      avPlayer.url = `fd://${file.fd}`
+      this.avPlayer = avPlayer
+    } catch (e) {
+      logger.error('startPlay', JSON.stringify(e))
+    }
+  }
+
+  stopPlay() {
+    if (this.avPlayer) {
+      this.avPlayer.stop()
+      this.avPlayer.release()
+    }
+  }
+
   async stopRecord() {
     if (this.avRecorder) {
       await this.avRecorder.stop()
@@ -99,6 +134,16 @@ struct AudioPage {
         .onClick(() => {
           this.stopRecord()
         })
+      Button('开始播放')
+        .onClick(() => {
+          this.startPlay()
+        })
+      Button('停止播放')
+        .onClick(() => {
+          this.stopPlay()
+        })
+      Progress({ total: this.total, value: this.value })
+        .width('100%')
     }
     .height('100%')
     .width('100%')
