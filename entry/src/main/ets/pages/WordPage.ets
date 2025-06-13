@@ -1,6 +1,9 @@
 import { HcNavBar } from '../commons/components'
 import { util } from '@kit.ArkTS'
 import { WordItem, Words } from '../models'
+import { webview } from '@kit.ArkWeb'
+import { promptAction } from '@kit.ArkUI'
+import { WordDialog } from '../views/word/WordDialog'
 
 
 @Entry
@@ -8,8 +11,19 @@ import { WordItem, Words } from '../models'
 struct WordPage {
   @State showTypeSheet: boolean = false
   @State wordKey: string = ''
+  @State currentCode: string = ''
+  @State showCodeSheet: boolean = false
+  @State currentEn: string = ''
+  @State currentZh: string = ''
+  dialog = new CustomDialogController({
+    builder: WordDialog({ en: this.currentEn, zh: this.currentZh }),
+    customStyle: true,
+    alignment: DialogAlignment.Center
+  })
+  webController = new webview.WebviewController()
   words: Words = {}
   scroller = new Scroller()
+
   @Builder
   TypeSheetBuilder() {
     Column() {
@@ -23,16 +37,22 @@ struct WordPage {
           .backgroundColor($r('app.color.common_gray_bg'))
           .padding({ top: 6, right: 12, bottom: 6, left: 12 })
           .margin({ right: 12, bottom: 12 })
-          .onClick(() => {
-            this.wordKey = key
-            this.showTypeSheet = false
-            this.scroller.scrollTo({ yOffset: 0, xOffset: 0 })
-          })
-          .backgroundColor($r('app.color.common_gray_bg'))
-          .padding({ top: 6, right: 12, bottom: 6, left: 12 })
-          .margin({ right: 12, bottom: 12 })
         })
       }
+    }
+    .padding({ left: 16, right: 16, top: 8, bottom: 34 })
+  }
+
+  @Builder
+  CodeSheetBuilder() {
+    Column() {
+      Web({ src: $rawfile('word.html'), controller: this.webController })
+        .width('100%')
+        .height(400)
+        .backgroundColor($r('app.color.common_gray_bg'))
+        .onPageEnd(() => {
+          this.webController.runJavaScript(`writeHtml(\`${this.currentCode}\`)`)
+        })
     }
     .padding({ left: 16, right: 16, top: 8, bottom: 34 })
   }
@@ -102,6 +122,11 @@ struct WordPage {
                 .aspectRatio(1)
                 .alignSelf(ItemAlign.Start)
                 .fillColor($r('app.color.common_gray_03'))
+                .onClick(() => {
+                  this.currentEn = item.en
+                  this.currentZh = item.zh
+                  this.dialog.open()
+                })
               Column({ space: 10 }) {
                 Text(item.en)
                   .fontWeight(FontWeight.Bold)
@@ -122,6 +147,14 @@ struct WordPage {
                   .fillColor(item.code ? $r('app.color.common_gray_01'): '#dddddd')
               }
               .alignSelf(ItemAlign.End)
+              .onClick(() => {
+                this.currentCode = item.code
+                if (this.currentCode) {
+                  this.showCodeSheet = true
+                } else {
+                  promptAction.showToast({ message: '暂无代码' })
+                }
+              })
             }
             .padding(16)
           }
@@ -135,5 +168,10 @@ struct WordPage {
     }
     .width('100%')
     .height('100%')
+    .bindSheet($$this.showCodeSheet, this.CodeSheetBuilder, {
+      detents: [SheetSize.FIT_CONTENT],
+      backgroundColor: $r('app.color.white'),
+      title: { title: '详细代码' }
+    })
   }
 }
