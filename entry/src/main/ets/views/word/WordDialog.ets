@@ -1,8 +1,8 @@
 import { media } from "@kit.MediaKit"
 @CustomDialog
 export struct WordDialog {
-  avPlayer?:media.AVPlayer
   controller: CustomDialogController
+  avPlayer?:media.AVPlayer
   @Prop en: string = ''
   @Prop zh: string = ''
   async aboutToAppear(){
