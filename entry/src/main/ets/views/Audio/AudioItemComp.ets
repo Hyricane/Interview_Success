@@ -1,4 +1,3 @@
-// import { InterviewAudioItem } from '../../commons/utils'
 import { InterviewAudioItem } from "../../models"
 
 @Component

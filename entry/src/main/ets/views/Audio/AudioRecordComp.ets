@@ -1,7 +1,6 @@
 import { media } from '@kit.MediaKit'
 import { fileIo } from '@kit.CoreFileKit'
 import { InterviewAudioItem, User } from '../../models'
-import File from '@system.file'
 import { auth } from '../../commons/utils'
 
 @Component
