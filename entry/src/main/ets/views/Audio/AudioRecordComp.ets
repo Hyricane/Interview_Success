@@ -1,15 +1,22 @@
 import { media } from '@kit.MediaKit'
 import { fileIo } from '@kit.CoreFileKit'
+import { InterviewAudioItem, User } from '../../models'
+import File from '@system.file'
+import { auth } from '../../commons/utils'
 
 @Component
 export struct AudioRecordComp {
   @StorageProp('bottomHeight') bottomHeight: number = 0
-
   avRecorder?: media.AVRecorder
   fd?: number
   filePath?: string
   timer?: number
   @State maxAmplitude: number = 0
+//标记录音是否开始
+  @State isRecording:boolean = false
+  startTime: number = 0
+
+  saveToRDB = (item: InterviewAudioItem) => {}
 
   async startRecord() {
     // 1. 准备一个文件接收录音
@@ -18,7 +25,7 @@ export struct AudioRecordComp {
     this.filePath = filePath
     const file = fileIo.openSync(filePath, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE)
     this.fd = file.fd
-    // 2. 准备路由配置对象
+    // 2. 准备录音配置对象
     const config: media.AVRecorderConfig = {
       audioSourceType: media.AudioSourceType.AUDIO_SOURCE_TYPE_MIC,
       profile: {
@@ -60,7 +67,27 @@ export struct AudioRecordComp {
           .aspectRatio(1)
           .fillColor($r('app.color.white'))
           .onClick(async () => {
-            // TODO 开始和停止录音
+            if (this.isRecording) {
+              await this.stopRecord()
+              this.isRecording = false
+
+              let stat = fileIo.statSync(this.filePath)
+              let date = new Date()
+              let name = `${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日_${date.getHours()}时${date.getMinutes()}分${date.getSeconds()}秒`
+              this.saveToRDB({
+                id: null,
+                name:name,//名字
+                path:this.filePath || '',// 路径
+                duration:Date.now()- this.startTime,// 时长
+                size:stat.size,//文件大小
+                user_id:auth.getUser().id,//用户id
+                create_time:Date.now()//创建事件
+              })
+            }else {
+              await this.startRecord()
+              this.isRecording = true
+              this.startTime = Date.now()
+            }
           })
       }
       .justifyContent(FlexAlign.Center)
