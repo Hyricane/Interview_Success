@@ -8,6 +8,7 @@
     "pages/clockInPage",
     "pages/StudyTimePage",
     "pages/WordPage",
-    "pages/AudioPage"
+    "pages/AudioPage",
+    "pages/SettingsPage"
   ]
 }
