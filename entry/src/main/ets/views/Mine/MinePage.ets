@@ -207,12 +207,12 @@ export struct MinePage {
       .borderRadius(8)
 
 
-      Column() {
-        Button('点击token过期')
-          .onClick(() => {
-            this.user.token = 'hhhh'
-          })
-      }
+      // Column() {
+      //   Button('点击token过期')
+      //     .onClick(() => {
+      //       this.user.token = 'hhhh'
+      //     })
+      // }
 
     }
     .padding(16)
