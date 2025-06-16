@@ -1,6 +1,8 @@
 import { permission } from '../commons/utils'
 import { promptAction, router } from '@kit.ArkUI'
 import { Permissions } from '@kit.AbilityKit'
+import { AudioView } from '../views/Audio/AudioView'
+
 // import { AudioView } from '../views/Audio/AudioView'
 
 @Entry
@@ -44,7 +46,7 @@ struct AudioPage {
 
   build() {
     Column() {
-      // AudioView()
+      AudioView()
     }
   }
 }
