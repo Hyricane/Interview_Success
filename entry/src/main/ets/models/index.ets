@@ -1,3 +1,5 @@
+import { relationalStore } from "@kit.ArkData"
+
 // 后端返回数据的类型:
 export interface PageData {
   total: number
@@ -131,3 +133,15 @@ export interface WordItem {
   code: string
 }
 export type Words = Record<string, WordItem[]>
+
+//音频数据库类型
+export interface InterviewAudioItem extends relationalStore.ValuesBucket {
+  id: number | null
+  // 用户id
+  user_id: string
+  name: string
+  path: string
+  duration: number
+  size: number
+  create_time: number
+}
