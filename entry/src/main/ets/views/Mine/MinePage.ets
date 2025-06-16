@@ -200,6 +200,7 @@ export struct MinePage {
         this.toolsBuilder({
           icon: $r('app.media.ic_mine_setting'), name: '设置', onClick: () => {
             // TODO
+            router.pushUrl({url:'pages/SettingsPage'})
           }
         })
       }
