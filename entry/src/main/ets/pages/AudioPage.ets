@@ -3,7 +3,13 @@ import { promptAction, router } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { media } from '@kit.MediaKit';
 import { logger } from '../commons/utils';
-
+import { relationalStore } from '@kit.ArkData';
+interface ArticleItem{
+  id:number,
+  title:string,
+  content:string,
+  create_time:number
+}
 @Entry
 @Component
 struct AudioPage {
@@ -15,6 +21,9 @@ struct AudioPage {
   avPlayer?: media.AVPlayer
   @State total: number = 0
   @State value: number = 0
+  @State dbList:ArticleItem[] = []
+  store?: relationalStore.RdbStore
+  tableName = 'article'
 
   async aboutToAppear(){
     let res = await permission.requestPermissions(['ohos.permission.MICROPHONE'])
@@ -46,6 +55,7 @@ struct AudioPage {
         }
       }
     }
+    this.createStore()
   }
 
   async startRecord() {
@@ -113,6 +123,24 @@ struct AudioPage {
     }
   }
 
+  async createStore(){
+    this.store = await relationalStore.getRdbStore(getContext(),{
+      name:'interview_tong.db',
+      securityLevel:relationalStore.SecurityLevel.S1
+    })
+
+    await this.store.executeSql(`
+          CREATE TABLE IF NOT EXISTS ${this.tableName} (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          title TEXT NOT NULL,
+          content TEXT NOT NULL,
+          create_time INTEGER NOT NULL
+        )
+    `)
+
+    promptAction.showToast({message:'数据库创建成功'})
+  }
+
   build() {
     Column() {
       Text(this.message)
@@ -144,6 +172,43 @@ struct AudioPage {
         })
       Progress({ total: this.total, value: this.value })
         .width('100%')
+      Button('增')
+        .onClick(() => {
+          this.store?.insert(this.tableName, {
+            id: null,
+            title: '测试' + Math.random(),
+            content: '我是一篇测试文章' + Math.random(),
+            create_time: Date.now()
+          })
+        })
+      Button('查')
+        .onClick(async () => {
+          const predicates = new relationalStore.RdbPredicates(this.tableName)//实例化一个表的查询条件
+          const resultSet = await this.store?.query(predicates)//query(查询条件)
+          this.total = resultSet?.rowCount || 0
+          AlertDialog.show({message:this.total.toString()})
+        })
+      Button('查全部数据')
+        .onClick(async ()=>{
+          const predicates = new relationalStore.RdbPredicates(this.tableName)//实例化一个表的查询条件
+          const resultSet = await this.store?.query(predicates)
+          while (resultSet?.goToNextRow()){
+            const id = resultSet.getLong(resultSet.getColumnIndex('id'))
+            const title = resultSet.getString(resultSet.getColumnIndex('title'))
+            const content = resultSet.getString(resultSet.getColumnIndex('content'))
+            const create_time = resultSet.getLong(resultSet.getColumnIndex('create_time'))
+
+            this.dbList.push({
+                id: id,
+                title: title,
+                content: content,
+                create_time:create_time
+              })
+          }
+          AlertDialog.show({message:JSON.stringify(this.dbList)})
+        })
+      Button('删')
+      Button('改')
     }
     .height('100%')
     .width('100%')
