@@ -190,7 +190,7 @@ struct AudioPage {
         })
       Button('查全部数据')
         .onClick(async ()=>{
-          const predicates = new relationalStore.RdbPredicates(this.tableName)//实例化一个表的查询条件
+          const predicates = new relationalStore.RdbPredicates(this.tableName)//实例化一个表的查询条件(谓词)
           const resultSet = await this.store?.query(predicates)
           while (resultSet?.goToNextRow()){
             const id = resultSet.getLong(resultSet.getColumnIndex('id'))
@@ -208,7 +208,35 @@ struct AudioPage {
           AlertDialog.show({message:JSON.stringify(this.dbList)})
         })
       Button('删')
+        .onClick(()=>{
+          const pre = new relationalStore.RdbPredicates(this.tableName)
+          pre.equalTo('id',777)
+          this.store?.deleteSync(pre)
+          promptAction.showToast({message:'删除成功'})
+        })
       Button('改')
+        .onClick(async ()=>{
+          //创建查询条件
+          const pre = new relationalStore.RdbPredicates(this.tableName)
+          //具体的查询条件
+          pre.equalTo('id',2)
+          await this.store?.update({
+            id:777,
+            title:'123',
+            content:'测试',
+            create_time:Date.now()
+          },pre)
+
+          promptAction.showToast({message:'成功修改'})
+        })
+      Button('删除数据库')
+        .onClick(async ()=>{
+          await relationalStore.deleteRdbStore(getContext(),{
+            name:'interview_tong.db',
+            securityLevel:relationalStore.SecurityLevel.S1
+          })
+          promptAction.showToast({message:'删除数据库'})
+        })
     }
     .height('100%')
     .width('100%')
