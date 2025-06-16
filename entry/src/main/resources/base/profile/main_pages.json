@@ -9,6 +9,7 @@
     "pages/StudyTimePage",
     "pages/WordPage",
     "pages/AudioPage",
-    "pages/SettingsPage"
+    "pages/SettingsPage",
+    "pages/ProfilePage"
   ]
 }
