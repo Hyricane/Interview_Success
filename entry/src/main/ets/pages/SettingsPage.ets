@@ -1,7 +1,9 @@
 import { router } from '@kit.ArkUI';
 import { HcNavBar } from '../commons/components';
 import { auth } from '../commons/utils/Auth';
+import { theme } from '../commons/utils/Theme';
 import { User } from '../models';
+import { SettingsThemeDialog } from '../views/Settings/SettingsThemeDialog';
 
 export interface Tool {
   icon?: ResourceStr
@@ -14,6 +16,11 @@ export interface Tool {
 @Entry
 @Component
 struct SettingsPage {
+  dialog = new CustomDialogController({
+    builder: SettingsThemeDialog(),
+    alignment: DialogAlignment.Bottom
+  })
+
   @Builder
   toolsBuilder(tool: Tool) {
     Row() {
@@ -52,6 +59,11 @@ struct SettingsPage {
     })
   }
 
+  aboutToAppear(): void {
+    theme.initTheme()
+    theme.setLight()
+  }
+
   build() {
     Column() {
       HcNavBar({ title: '设置', showRightIcon: false, showBorder: true })
@@ -75,6 +87,7 @@ struct SettingsPage {
           radius: 1,
           onClick: () => {
             // TODO 设置主题
+            this.dialog.open()
           }
         })
         this.toolsBuilder({
