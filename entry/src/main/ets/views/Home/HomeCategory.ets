@@ -39,6 +39,8 @@ export struct HomeCategory {
   // 记录真正的排序方式  完成才是真正确认下来
   @State sort: SortType = SortType.Default
 
+  @StorageProp('isDark') isDark: boolean = false//主题色
+
   // 筛选模态框的结构 builder
   @Builder
   FilterSheetBuilder() {
@@ -241,7 +243,10 @@ export struct HomeCategory {
       .width(56)
       .height(44)
       .justifyContent(FlexAlign.Center)
-      .linearGradient({ angle: 90, colors: [['#00FFFFFF', 0], ['#FFFFFF', 0.285]] })
+      .linearGradient({
+        angle: 90,
+        colors: [[this.isDark ? '#00131313' : '#00FFFFFF', 0], [this.isDark ? '#131313' : '#FFFFFF', 0.285]]
+      })
       .bindSheet($$this.isShow, this.FilterSheetBuilder(), {
         showClose: false, // 关闭按钮 不要
         height: 400 // 高度

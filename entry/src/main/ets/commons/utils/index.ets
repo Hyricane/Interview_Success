@@ -25,6 +25,8 @@ export * from './ClockIn'
 
 export * from './permission'
 
+export * from './Theme'
+
 export const calcPercentage = (done: number, total: number) => {
   return Math.round(done / total * 100) + '%'
 }
