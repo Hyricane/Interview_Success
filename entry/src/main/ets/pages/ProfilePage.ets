@@ -5,6 +5,7 @@ import { promptAction } from '@kit.ArkUI'
 import { photoAccessHelper } from '@kit.MediaLibraryKit'
 import { fileIo } from '@kit.CoreFileKit'
 import { FormData } from '@ohos/axios'
+import image from '@ohos.multimedia.image'
 
 @Entry
 @Component
@@ -44,14 +45,22 @@ struct ProfilePage {
     // 2. 拷贝选择的图片到应用沙箱
     const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY) // a.jpg
     const filePath = getContext(this).cacheDir + '/' + file.name // a.jpg
-    fileIo.copyFileSync(file.fd, filePath)
-    fileIo.closeSync(file.fd)
+    //压缩图片质量
+    const imageSource = image.createImageSource(file.fd)
+    const arrayBuffer = await image.createImagePacker()
+      .packToData(imageSource,{quality:30,format:'image/jpeg'})
 
+    const newFile = fileIo.openSync(filePath,fileIo.OpenMode.READ_WRITE|fileIo.OpenMode.CREATE)
+
+    fileIo.writeSync(newFile.fd,arrayBuffer)
+
+    fileIo.closeSync(file.fd)
+    fileIo.closeSync(newFile.fd)
     // 3. 上传    http.createHttp()      request.uploadFile()
     // http.request() 基于axios封装的 既能请求又能上传
     let fm = new FormData()
     // FormData格式的数据 如果想要添加字段 用的append
-    fm.append('file', `internal://cache/${file.name}`) // 固定格式
+    fm.append('file', `internal://cache/${newFile.name}`) // 固定格式
 
     await http.request<null, FormData>({
       url: 'userInfo/avatar',
