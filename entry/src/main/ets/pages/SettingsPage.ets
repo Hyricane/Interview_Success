@@ -1,9 +1,11 @@
-import { router } from '@kit.ArkUI';
+import { promptAction, router } from '@kit.ArkUI';
 import { HcNavBar } from '../commons/components';
 import { auth } from '../commons/utils/Auth';
 import { theme } from '../commons/utils/Theme';
 import { User } from '../models';
 import { SettingsThemeDialog } from '../views/Settings/SettingsThemeDialog';
+import { fileIo, storageStatistics } from '@kit.CoreFileKit';
+import { bundleManager, common } from '@kit.AbilityKit';
 
 export interface Tool {
   icon?: ResourceStr
@@ -16,10 +18,61 @@ export interface Tool {
 @Entry
 @Component
 struct SettingsPage {
+  @State versionName:string = ''
+  @State cache: string = ''
   dialog = new CustomDialogController({
     builder: SettingsThemeDialog(),
     alignment: DialogAlignment.Bottom
   })
+
+  //跳转设置
+  goSetting(){
+    //startAbility 启动app
+    (getContext() as common.UIAbilityContext).startAbility({
+      //跳转app的包名
+      bundleName:'com.huawei.hmos.setting',
+      //跳转到哪个ability
+      abilityName:'com.huawei.hmos.settings.MainAbility',
+      //跳转app到ability中的指定页面
+      uri:'application_info_entry',
+      //跳转app到ability中的指定页面 携带参数
+      parameters:{
+        pushParams: 'com.tencent.interview_success'
+      }
+    })
+  }
+
+  calcCache() {
+    storageStatistics.getCurrentBundleStats()
+      .then(res => {
+        this.cache = (res.cacheSize / (1000 * 1000)).toFixed(2) + 'MB'
+      })
+  }
+
+  clearCache(){
+    //清理模块内缓存(entry)
+    const cache = getContext().cacheDir
+    if (fileIo.accessSync(cache)) {
+      fileIo.rmdirSync(cache)
+    }
+    //清理应用内缓存
+    const cache_app = getContext().getApplicationContext().cacheDir
+    if (fileIo.accessSync(cache_app)) {
+      fileIo.rmdirSync(cache_app)
+    }
+    promptAction.showToast({message:'缓存清除成功'})
+    this.calcCache()
+  }
+
+  onPageShow(): void {
+    this.calcCache()
+  }
+
+  async getAppVersion(){
+    const res = await bundleManager.getBundleInfoForSelf(bundleManager.BundleFlag.GET_BUNDLE_INFO_WITH_APPLICATION)
+
+    this.versionName = 'v'+res.versionName
+  }
 
   @Builder
   toolsBuilder(tool: Tool) {
@@ -62,6 +115,8 @@ struct SettingsPage {
   aboutToAppear(): void {
     theme.initTheme()
     theme.setLight()
+
+
   }
 
   build() {
@@ -91,11 +146,12 @@ struct SettingsPage {
           }
         })
         this.toolsBuilder({
-          name: '清除应用缓存', value: '10MB', onClick: () => {
+          name: '清除应用缓存', value: this.cache, onClick: () => {
             // TODO 清除缓存
+            this.calcCache()
           }
         })
-        this.toolsBuilder({ name: '当前版本', value: '1.0.0', radius: 2 })
+        this.toolsBuilder({ name: '当前版本', value: this.versionName, radius: 2 })
         Blank()
           .height(15)
         Text('退出账号')

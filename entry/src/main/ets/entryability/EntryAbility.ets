@@ -80,6 +80,9 @@ export default class EntryAbility extends UIAbility {
   onForeground(): void {
     // Ability has brought to foreground
     // hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onForeground');
+
+    AppStorage.set('isDark',this.context.config.colorMode == ConfigurationConstant.ColorMode.COLOR_MODE_DARK)
+
     logger.info('生命周期', 'Ability onForeground')
   }
 
