@@ -8,14 +8,34 @@ export struct AudioPlayer {
   playing: boolean = false
   @Prop item: InterviewAudioItem = {} as InterviewAudioItem
   avPlayer?: media.AVPlayer
+  playFile?: fileIo.File
+  starting: boolean = false
+  cancelled: boolean = false
   @State total: number = 0
   @State value: number = 0
 
-  async startPlay() {
+  async startPlay(): Promise<void> {
+    if (this.starting || this.playing) {
+      return
+    }
+    this.starting = true
+    this.cancelled = false
+    let file: fileIo.File | undefined = undefined
+    let player: media.AVPlayer | undefined = undefined
     try {
-      const file = fileIo.openSync(this.item.path, fileIo.OpenMode.READ_ONLY)
-      const avPlayer = await media.createAVPlayer()
+      file = await fileIo.open(this.item.path, fileIo.OpenMode.READ_ONLY)
+      if (this.cancelled) {
+        return
+      }
+      const avPlayer: media.AVPlayer = await media.createAVPlayer()
+      player = avPlayer
+      if (this.cancelled) {
+        return
+      }
       avPlayer.on('stateChange', state => {
+        if (this.avPlayer !== avPlayer) {
+          return
+        }
         if (state === 'initialized') {
           avPlayer.prepare()
         } else if (state === 'prepared') {
@@ -26,21 +46,43 @@ export struct AudioPlayer {
       })
       // 当前播放时间改变
       avPlayer.on('timeUpdate', (time) => {
-        this.value = time
+        if (this.avPlayer === avPlayer) {
+          this.value = time
+        }
       })
       avPlayer.url = `fd://${file.fd}`
       this.avPlayer = avPlayer
+      this.playFile = file
       this.playing = true
     } catch (e) {
       logger.error('startPlay', JSON.stringify(e))
+    } finally {
+      this.starting = false
+      if (file && this.playFile !== file) {
+        await this.releasePlayer(player, file)
+      }
     }
   }
 
-  stopPlay() {
-    if (this.avPlayer) {
-      this.avPlayer.stop()
-      this.avPlayer.release()
-      this.playing = false
+  async releasePlayer(player: media.AVPlayer | undefined, file: fileIo.File): Promise<void> {
+    try {
+      if (player) {
+        await player.release()
+      }
+    } finally {
+      await fileIo.close(file)
+    }
+  }
+
+  async stopPlay(): Promise<void> {
+    this.cancelled = true
+    const player = this.avPlayer
+    const file = this.playFile
+    this.avPlayer = undefined
+    this.playFile = undefined
+    this.playing = false
+    if (file) {
+      await this.releasePlayer(player, file)
     }
   }
 
