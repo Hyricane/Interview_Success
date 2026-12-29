@@ -40,27 +40,54 @@ struct ProfilePage {
     const photoResult = await photoPicker.select(photoSelectOptions)
     const uri = photoResult.photoUris[0]
 
-    // 2. 拷贝照片  鸿蒙中不允许直接上传相册照片
+    if (!uri) {
+      return
+    }
     this.dialog.open()
-    // 2. 拷贝选择的图片到应用沙箱
-    const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY) // a.jpg
-    const filePath = getContext(this).cacheDir + '/' + file.name // a.jpg
-    //压缩图片质量
-    const imageSource = image.createImageSource(file.fd)
-    const arrayBuffer = await image.createImagePacker()
-      .packToData(imageSource,{quality:30,format:'image/jpeg'})
+    try {
+      const fileName: string = await this.cacheAvatar(uri)
+      await this.uploadAvatar(fileName)
+    } finally {
+      this.dialog.close()
+    }
+  }
 
-    const newFile = fileIo.openSync(filePath,fileIo.OpenMode.READ_WRITE|fileIo.OpenMode.CREATE)
+  async cacheAvatar(uri: string): Promise<string> {
+    const cacheDir: string = getContext(this).cacheDir
+    const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY)
+    try {
+      const source: image.ImageSource = image.createImageSource(file.fd)
+      let data: ArrayBuffer
+      try {
+        const packer: image.ImagePacker = image.createImagePacker()
+        try {
+          data = await packer.packToData(source, { quality: 30, format: 'image/jpeg' })
+        } finally {
+          await packer.release()
+        }
+      } finally {
+        await source.release()
+      }
 
-    fileIo.writeSync(newFile.fd,arrayBuffer)
+      const output: fileIo.File = await fileIo.open(cacheDir + '/' + file.name,
+        fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE)
+      try {
+        await fileIo.write(output.fd, data)
+        return output.name
+      } finally {
+        await fileIo.close(output)
+      }
+    } finally {
+      await fileIo.close(file)
+    }
+  }
 
-    fileIo.closeSync(file.fd)
-    fileIo.closeSync(newFile.fd)
+  async uploadAvatar(fileName: string): Promise<void> {
     // 3. 上传    http.createHttp()      request.uploadFile()
     // http.request() 基于axios封装的 既能请求又能上传
     let fm = new FormData()
     // FormData格式的数据 如果想要添加字段 用的append
-    fm.append('file', `internal://cache/${newFile.name}`) // 固定格式
+    fm.append('file', `internal://cache/${fileName}`) // 固定格式
 
     await http.request<null, FormData>({
       url: 'userInfo/avatar',
@@ -77,8 +104,6 @@ struct ProfilePage {
     const res = await http.request<User>({ url: 'userInfo' })
     this.user.avatar = res.avatar // 将服务器头像存this.user.avatar  更新页面
     auth.setUser(this.user) // 更新持久化
-
-    this.dialog.close() // 关
   }
 
   build() {

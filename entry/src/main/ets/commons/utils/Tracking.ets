@@ -48,7 +48,7 @@ class Tracking{
           })
       //上报完成删除持久化数据,以免重复上报
       this.getStore().deleteSync(this.dataKey)
-      await this.getStore().flushSync()
+      await this.getStore().flush()
     }
   }
 
